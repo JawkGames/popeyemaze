@@ -5,14 +5,14 @@
 import { deviceLanguage } from './lang/index.js';
 
 // Oyun sürümü (her değişiklikte artırılır; Android sürüm adı da buradan okunur)
-export const META = { surum: '0.01', ad: 'Popeye Maze' };
+export const META = { surum: '0.02', ad: 'Popeye Maze' };
 
 // ==================== REKLAM (AdMob) ====================
 export const AD_CONFIG = {
-  appId: '',
-  interstitialId: '',          // geçiş
-  rewardedInterstitialId: '',  // ödüllü geçiş (kısa)
-  rewardedId: '',              // düz ödüllü (uzun)
+  appId: 'ca-app-pub-7983529419004158~9508356058',
+  interstitialId: 'ca-app-pub-7983529419004158/2733541639',          // geçiş
+  rewardedInterstitialId: 'ca-app-pub-7983529419004158/1420459960',  // ödüllü geçiş (kısa)
+  rewardedId: 'ca-app-pub-7983529419004158/2947137930',              // düz ödüllü (uzun)
   isTestMode: false,
   interstitialCooldown: 60, // iki geçiş reklamı arası en az (sn)
   afterRewardQuiet: 45,     // ödüllü reklamdan sonra geçiş reklamı çıkmayan süre (sn)

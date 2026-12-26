@@ -15,6 +15,15 @@
 - Güç menüsü (şimşek / B): uzun ödüllü = bölüm boyunca, kısa ödüllü geçiş = süreli. Güçler: hızlı bot, yaprak mıknatısı, büyük konserve, ağır çete, puan artışı, çapa kalkanı, +1 can.
 - Bölüm sonu: uzun ödüllü ile bölüm puanı 2 kat. Oyun bitti: uzun = kaldığın yerden, kısa = bölüm başından 1 canla, reklamsız = dünyanın başından.
 
+## AdMob kimlikleri (ana hesap ca-app-pub-7983529419004158, "Popeye Maze" Android)
+| Tür | Kimlik |
+|---|---|
+| Uygulama | ca-app-pub-7983529419004158~9508356058 |
+| Geçiş | ca-app-pub-7983529419004158/2733541639 |
+| Ödüllü | ca-app-pub-7983529419004158/2947137930 |
+| Ödüllü geçiş | ca-app-pub-7983529419004158/1420459960 |
+Play Console'da uygulama henüz yok; mağaza eklenince AdMob'da uygulama bağlanıp app-ads.txt doğrulaması yapılacak.
+
 ## Kontroller
 - Joystick (dokunulan yerde açılır) ya da oklar/WASD. Esc/P duraklat, B güç menüsü, O tam ekran (tarayıcı), N/M sonraki/önceki bölüm (yalnız tarayıcı testi).
 
@@ -36,4 +45,5 @@
 Yaprak yeme sesi ve müzikler kodla üretilir (özgün).
 
 ## Sürümler
+- v0.02: gerçek AdMob kimlikleri eklendi.
 - v0.01: ilk sürüm — labirent üretici, 4 davranışlı korsan, 48 bölüm, güçler, reklamlar, 16 dil, kodla çizilen görseller.
