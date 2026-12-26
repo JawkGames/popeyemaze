@@ -68,7 +68,7 @@ export class AudioManager {
 
   /** İlk dokunuşta ses motorunu açar */
   unlock() {
-    if (this.hidden) return;
+    if (this.hidden||this.adPaused) return;
     if (!this.ctx) {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return;
@@ -80,14 +80,14 @@ export class AudioManager {
       this.applyVolumes();
       this._decode();
     }
-    if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+    if (!this.hidden&&!this.adPaused&&this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
     if (this.track && !this.timer) this._start();
   }
 
   applyVolumes() {
     if (!this.ctx) return;
-    this.sfxGain.gain.value = this.settings.muted ? 0 : 0.9;
-    this.musicGain.gain.value = this.settings.muted || this.settings.musicOff ? 0 : 0.55;
+    this.sfxGain.gain.value = this.settings.muted||this.hidden||this.adPaused ? 0 : 0.9;
+    this.musicGain.gain.value = this.settings.muted || this.settings.musicOff || this.hidden || this.adPaused ? 0 : 0.55;
   }
 
   /** 0 = hepsi açık, 1 = müzik kapalı, 2 = hepsi kapalı */
@@ -101,14 +101,16 @@ export class AudioManager {
     return s;
   }
 
-  setBackground(hidden) {
-    this.hidden = hidden;
-    if (!this.ctx) return;
-    try { if (hidden) this.ctx.suspend(); else this.ctx.resume(); } catch (_) { /* yok say */ }
+  setBackground(hidden){this.hidden=hidden;this._syncSuspension();}
+  setAdPaused(paused){this.adPaused=Boolean(paused);this._syncSuspension();}
+  _syncSuspension(){
+    if(!this.ctx)return;
+    this.applyVolumes();
+    try{const p=this.hidden||this.adPaused?this.ctx.suspend():this.ctx.resume();p?.catch?.(()=>{});}catch{}
   }
 
   play(name, vol = 1, rate = 1) {
-    if (!this.ctx || this.settings.muted || this.hidden) return;
+    if (!this.ctx || this.settings.muted || this.hidden || this.adPaused) return;
     const buf = this.buffers.get(name);
     if (!buf) return;
     const src = this.ctx.createBufferSource();
@@ -123,7 +125,7 @@ export class AudioManager {
 
   /** Yaprak yeme: iki perdeli kısa "hap-hap" (kodla, dosya yok) */
   chomp() {
-    if (!this.ctx || this.settings.muted || this.hidden || this.ctx.state !== 'running') return;
+    if (!this.ctx || this.settings.muted || this.hidden || this.adPaused || this.ctx.state !== 'running') return;
     const now = this.ctx.currentTime;
     if (now - (this._chompAt || 0) < 0.07) return;
     this._chompAt = now;
@@ -167,7 +169,7 @@ export class AudioManager {
 
   _tick() {
     const tune = TUNES[this.track], ctx = this.ctx;
-    if (!tune || !ctx || ctx.state !== 'running') return;
+    if (!tune || !ctx || this.hidden || this.adPaused || ctx.state !== 'running') return;
     const stepDur = 60 / (tune.bpm * this.tempo) / 2;
     if (tune.gated && !this.moving) { this.nextTime = ctx.currentTime + 0.03; return; }
     if (this.nextTime < ctx.currentTime) this.nextTime = ctx.currentTime + 0.02;

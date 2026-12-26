@@ -1,6 +1,7 @@
 // Açılış: yükleme ekranı, modüllerin kurulması, oyun döngüsü.
 
 import { FIXED_DT } from './config.js';
+import { loadArt,menuScene,setSuit } from './artpack.js';
 import { platform } from './platform.js';
 import { Save } from './save.js';
 import { Localization } from './i18n.js';
@@ -18,6 +19,7 @@ platform.applyBodyClass();
 window.addEventListener('error', (e) => { const el = $('loadText'); if (el) el.textContent = `Error: ${e.message} (${(e.filename || '').split('/').pop()}:${e.lineno})`; });
 
 const save = new Save();
+setSuit(save.economy.suit);
 const loc = new Localization(save.settings.lang);
 const audio = new AudioManager(save.settings);
 const input = new Input();
@@ -37,7 +39,7 @@ function paintCover() {
     cv.height = Math.max(2, Math.round(window.innerHeight * pr));
     const c = cv.getContext('2d');
     c.lineJoin = 'round'; c.lineCap = 'round';
-    drawCover(c, cv.width, cv.height, 0, true);
+    if(!menuScene(c,cv.width,cv.height,0,'MAZE',true))drawCover(c,cv.width,cv.height,0,true);
   }
 }
 let shown = 0, target = 0, loaded = false;
@@ -83,7 +85,10 @@ document.addEventListener('visibilitychange', () => {
   audio.setBackground(document.hidden);
   if (document.hidden) { input.reset(); ui.pause(); save.flush(); }
 });
-window.addEventListener('pagehide', () => save.flush());
+window.addEventListener('blur',()=>{audio.setBackground(true);input.reset();save.flush();});
+window.addEventListener('focus',()=>audio.setBackground(document.hidden));
+window.addEventListener('pagehide',()=>{audio.setBackground(true);save.flush();});
+window.addEventListener('pageshow',()=>audio.setBackground(document.hidden));
 const unlock = () => audio.unlock();
 window.addEventListener('pointerdown', unlock, { passive: true });
 window.addEventListener('keydown', unlock);
@@ -97,7 +102,8 @@ paintCover();
 requestAnimationFrame(loadingFrame);
 (async () => {
   setProgress(0.08);
-  await loc.init();
+  await Promise.all([loc.init(),loadArt()]);
+  paintCover();
   ui.applyTexts();
   setProgress(0.2);
   await audio.preload((p) => setProgress(0.2 + p * 0.8));

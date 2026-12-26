@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0f2f52">
   <meta name="mobile-web-app-capable" content="yes">
   <title>Popeye Maze</title>
-  <meta name="claude:search" content="A maze-chase arcade game: Popeye eats spinach leaves in a maze while four pirates chase him, and a spinach can lets him knock them out. Landscape mobile game with joystick controls, 48 stages across eight themed worlds.">
+  <meta name="claude:search" content="A maze-chase arcade game: Popeye eats spinach leaves in a maze while four pirates chase him, and a spinach can lets him knock them out. Landscape mobile game with joystick controls, endless connected stages across eight rotating themed worlds.">
   <link rel="icon" type="image/png" href="./assets/icons/favicon.png">
   <link rel="stylesheet" href="./css/style.css">
 </head>
@@ -22,16 +22,21 @@
 
   <!-- Ana menü (arka plan sahnesi ve logo tuvale çizilir) -->
   <div id="menu" class="hidden">
+    <div id="menuWallet" class="wallet"></div><h1 id="menuTitle"><span>POPEYE</span><span>MAZE</span></h1>
     <div id="menuGrid">
       <button class="btn big" id="btnContinue" data-i18n="continue"></button>
-      <button class="btn big" id="btnPlay" data-i18n="play"></button>
+      <button class="btn big" id="btnPlay" data-i18n="startPlay"></button>
       <button class="btn" id="btnLevels" data-i18n="levels"></button>
+      <button class="btn" id="btnWardrobe" data-i18n="wardrobe"></button>
+      <button class="btn" id="btnSkills" data-i18n="skills"></button>
+      <button class="btn gold" id="btnChest" data-i18n="chest"></button>
       <button class="btn" id="btnHowto" data-i18n="howto"></button>
     </div>
     <div class="corner">
       <button class="ico web-only" id="btnFsMenu"></button>
       <button class="ico" id="btnSoundMenu"></button>
       <button class="ico" id="btnLang"></button>
+      <button class="ico native-only" id="btnPrivacy"></button>
     </div>
     <div id="credit"></div>
   </div>
@@ -43,12 +48,14 @@
       <div id="hudBest"></div>
       <div id="hudStage"></div>
       <div id="hudLeft"></div>
+      <div id="hudWallet"></div>
       <div id="hudLives"></div>
       <div id="hudBoosts"></div>
     </div>
     <div class="hud-right">
       <button class="ico web-only" id="btnFs"></button>
       <button class="ico" id="btnSound"></button>
+      <button class="ico" id="btnLangHud"></button>
       <button class="ico" id="btnPause"></button>
     </div>
   </div>

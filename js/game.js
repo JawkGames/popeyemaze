@@ -1,7 +1,7 @@
 // Oyun kuralları: bölüm kurulumu, yaprak / ıspanak, düşman modları, çarpışma, puan, ölüm, devam, güçler.
 
 import {
-  MAZE, PLAYER, SCORE, ENEMY_SPECS, LEVEL_COUNT, STAGES_PER_WORLD, BOOST_SPECS, AD_TIER, DROP_TIME,
+  MAZE, PLAYER, SCORE, ENEMY_SPECS, STAGES_PER_WORLD, normalizeLevel, BOOST_SPECS, AD_TIER, DROP_TIME,
   levelSpec, dropFor,
 } from './config.js';
 import { Maze, FLOOR, rng } from './maze.js';
@@ -24,7 +24,8 @@ export class Game {
   }
 
   // ==================== akış ====================
-  startRun(levelNo, score = 0, lives = PLAYER.lives) {
+  startLives(){return Math.min(PLAYER.maxLives,PLAYER.lives+this.save.economy.rank('heart'));}
+  startRun(levelNo, score = 0, lives = this.startLives()) {
     this.score = score;
     this.lives = lives;
     this.nextLife = score < SCORE.extraLifeFirst ? SCORE.extraLifeFirst
@@ -34,11 +35,15 @@ export class Game {
   }
 
   loadLevel(n) {
+    n = normalizeLevel(n);
     this.levelNo = n;
     this.spec = levelSpec(n);
     const W = this.spec.world;
     const key = `${W.seed}:${W.open}`;
-    if (!mazeCache.has(key)) mazeCache.set(key, new Maze(W.seed, W.open));
+    if (!mazeCache.has(key)) {
+      mazeCache.set(key, new Maze(W.seed, W.open));
+      if (mazeCache.size>24) mazeCache.delete(mazeCache.keys().next().value);
+    }
     this.maze = mazeCache.get(key);
     this.rnd = rng(n * 977 + 5);
     // yapraklar: evin halkası, tünel ağızları ve başlangıç karesi hariç her koridor
@@ -59,9 +64,11 @@ export class Game {
     this.leavesLeft = count;
     this.leavesEaten = 0;
     this.levelStartScore = this.score;
+    this.stageGold=0;this.stageDoubled=false;
     this.bonusShown = 0;
     this.dropDone = false;
     this.boosts.onStageStart(n);
+    if(this.save.economy.rank('shield')&&!this.boosts.has('shield'))this.boosts.grant('shield','stage',n,1);
     this.render.setLevel(this);
     this.save.setCheckpoint({ level: n, score: this.score, lives: this.lives });
     this._resetActors();
@@ -143,7 +150,7 @@ export class Game {
     }
     // Popeye
     const p = this.player;
-    const sp = (this.powerT > 0 ? L.playerPower : L.player) * this.boosts.val('speed');
+    const sp = (this.powerT > 0 ? L.playerPower : L.player) * this.boosts.val('speed') * (1+.03*this.save.economy.rank('speed'));
     p.update(dt, sp, this.input.dir);
     this.audio.setMoving(p.moving);
     this._eatAt(p.tx, p.ty);
@@ -208,7 +215,7 @@ export class Game {
   }
 
   _power() {
-    this.powerT = this.spec.frightTime * this.boosts.val('longcan');
+    this.powerT = this.spec.frightTime * this.boosts.val('longcan') + .6*this.save.economy.rank('longcan');
     this.chain = 0;
     this.eatenThisPower = 0;
     for (const e of this.enemies) e.scare();
@@ -303,7 +310,7 @@ export class Game {
     if (this.lives <= 0) {
       this.state = 'over';
       this.audio.play('gameover');
-      this.save.setCheckpoint({ level: this.levelNo, score: this.levelStartScore, lives: PLAYER.lives });
+      this.save.setCheckpoint({ level: this.levelNo, score: this.levelStartScore, lives: this.startLives() });
       this.ui.showGameOver(this);
       return;
     }
@@ -313,10 +320,12 @@ export class Game {
   }
 
   _finishLevel() {
+    if(this.state==='done')return;
     this.state = 'done';
     this.save.levelDone(this.levelNo, this.score - this.levelStartScore);
-    if (this.levelNo < LEVEL_COUNT) this.save.setCheckpoint({ level: this.levelNo + 1, score: this.score, lives: this.lives });
-    else this.save.clearCheckpoint();
+    this.stageGold=Math.min(180,25+Math.floor(Math.max(0,this.score-this.levelStartScore)/250));
+    this.save.economy.earn(this.stageGold);
+    this.save.setCheckpoint({ level: this.levelNo + 1, score: this.score, lives: this.lives });
     this.ui.showClear(this);
   }
 
@@ -351,19 +360,20 @@ export class Game {
     this.startRun(first);
   }
 
+  retryFree(){this.startRun(this.levelNo,this.levelStartScore,this.startLives());}
+
   doubleStageScore() {
+    if(this.state!=='done'||this.stageDoubled)return false;this.stageDoubled=true;
     this.score += this.score - this.levelStartScore;
+    this.save.economy.earn(this.stageGold);
     this.save.setHiScore(this.score);
     this.save.levelDone(this.levelNo, this.score - this.levelStartScore);
-    if (this.levelNo < LEVEL_COUNT) this.save.setCheckpoint({ level: this.levelNo + 1, score: this.score, lives: this.lives });
+    this.save.setCheckpoint({ level: this.levelNo + 1, score: this.score, lives: this.lives });
+    return true;
   }
 
   nextLevel() {
-    if (this.levelNo >= LEVEL_COUNT) {
-      this.state = 'done';
-      this.ui.showVictory(this);
-      this.audio.play('victory');
-    } else this.loadLevel(this.levelNo + 1);
+    this.loadLevel(this.levelNo + 1);
   }
 }
 

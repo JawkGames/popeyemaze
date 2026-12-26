@@ -10,8 +10,12 @@ is not affiliated with or endorsed by King Features Syndicate, Hearst Holdings o
 
 ## Gameplay
 An independent tribute to classic maze-chase arcade games. No ROMs, code, maze layouts, sprites, music or sound from any other
-game are used. Mazes are generated in code; all artwork is drawn in code.
+game are used. The original 48 stages and mechanics are preserved; later mazes are generated with verified connected corridors. Original character and object art was generated for this revision and shared between Runner and Maze.
 
 ## Sound
 Sound effects: SFX Kit by Wyzowl — https://github.com/wyzowl/sfx-kit — CC0 1.0 (public domain). Music and the leaf sound are
 original and generated in code.
+
+## Art and font
+- New sailor (12 poses), original pirate crew (16 poses), 12 nautical props and sunny harbor illustration: OpenAI ImageGen, generated for Jawk Games; runtime image atlases are local. Source sheets `tools/art-source` are normalized true-alpha PNG with clear gutters. Eight uniform colorways are created from the original source by remapping blue clothing only. Existing game geometry and certain original theme scenery, ladders/ropes, wall textures, effects and fallback icons are drawn by existing original code.
+- Lilita One font from the user’s Popeye Marble/Road project, licensed under SIL Open Font License 1.1; see `assets/font/OFL.txt`.

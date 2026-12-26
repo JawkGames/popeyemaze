@@ -5,7 +5,7 @@
 import { deviceLanguage } from './lang/index.js';
 
 // Oyun sürümü (her değişiklikte artırılır; Android sürüm adı da buradan okunur)
-export const META = { surum: '0.02', ad: 'Popeye Maze' };
+export const META = { surum: '0.03', ad: 'Popeye Maze' };
 
 // ==================== REKLAM (AdMob) ====================
 export const AD_CONFIG = {
@@ -14,8 +14,9 @@ export const AD_CONFIG = {
   rewardedInterstitialId: 'ca-app-pub-7983529419004158/1420459960',  // ödüllü geçiş (kısa)
   rewardedId: 'ca-app-pub-7983529419004158/2947137930',              // düz ödüllü (uzun)
   isTestMode: false,
-  interstitialCooldown: 60, // iki geçiş reklamı arası en az (sn)
-  afterRewardQuiet: 45,     // ödüllü reklamdan sonra geçiş reklamı çıkmayan süre (sn)
+  freeStages: 2,
+  interstitialCooldown: 110, // iki geçiş reklamı arası en az (sn)
+  afterRewardQuiet: 60,     // ödüllü reklamdan sonra geçiş reklamı çıkmayan süre (sn)
 };
 
 export const FIXED_DT = 1 / 60;
@@ -109,21 +110,32 @@ export const WORLDS = [
   { theme: 'volcano', seed: 6106, open: 0.66, item: 'pepper', itemScore: 3000 },
   { theme: 'fort', seed: 7053, open: 0.66, item: 'chest', itemScore: 5000 },
 ];
-export const LEVEL_COUNT = WORLDS.length * STAGES_PER_WORLD;
+export const AUTHORED_COUNT = WORLDS.length * STAGES_PER_WORLD;
+export const normalizeLevel = n => Number.isSafeInteger(Number(n)) ? Math.max(1,Math.min(Number.MAX_SAFE_INTEGER-1,Number(n))) : 1;
+export const chapter = n => Math.floor((normalizeLevel(n)-1)/STAGES_PER_WORLD);
+export const tier = n => 1-Math.exp(-Math.max(0,n-AUTHORED_COUNT)/75);
 export const stageLabel = (n) => `${Math.ceil(n / STAGES_PER_WORLD)}-${((n - 1) % STAGES_PER_WORLD) + 1}`;
 
 const lerp = (a, b, t) => a + (b - a) * Math.max(0, Math.min(1, t));
 
-/** Bölüm n (1..LEVEL_COUNT) için tüm zorluk değerleri */
+/** Bölüm n (1..sonsuz) için tüm zorluk değerleri */
 export function levelSpec(n) {
-  const w = Math.floor((n - 1) / STAGES_PER_WORLD);
-  const t = (n - 1) / (LEVEL_COUNT - 1); // 0 → 1
+  n = normalizeLevel(n);
+  const w = chapter(n)%WORLDS.length;
+  const t = Math.min(1,(n - 1)/(AUTHORED_COUNT-1));
+  const d = tier(n), original = WORLDS[w];
+  // Preserve first 48 levels and worlds exactly. Later chapters each get a
+  // new deterministic maze; saturation avoids progressively impossible enemies.
+  const world = n <= AUTHORED_COUNT ? original : {
+    ...original, seed:(Math.imul((n ^ Math.floor(n/4294967296)) >>> 0,0x9e3779b1)+original.seed)>>>0,
+    open:Math.max(.54, original.open-.04-d*.10),
+  };
   const base = 6.3;                     // kare/sn
   return {
-    n, w, world: WORLDS[w],
-    player: base * lerp(1.0, 1.12, t),
-    playerPower: base * lerp(1.08, 1.16, t),
-    enemy: base * lerp(0.86, 1.06, t),
+    n, w, world,
+    player: base * (lerp(1.0, 1.12, t) + .04*d),
+    playerPower: base * (lerp(1.08, 1.16, t) + .04*d),
+    enemy: base * (lerp(0.86, 1.06, t) + .035*d),
     fright: base * lerp(0.55, 0.62, t),
     tunnel: base * 0.5,
     frightTime: Math.max(1.2, lerp(7.5, 1.5, t * 1.05)),
@@ -138,3 +150,11 @@ export function levelSpec(n) {
 }
 
 export const DEFAULT_SETTINGS = { lang: deviceLanguage(), musicOff: false, muted: false, leftHand: false };
+
+// Permanent skill ranks, distinct from the time-limited boosts.
+export const SKILLS = [
+  {id:'heart',key:'life',cost:[450,1100],step:'+1 ♥'},
+  {id:'speed',key:'speed',cost:[280,630,1100],step:'+3%'},
+  {id:'longcan',key:'longcan',cost:[300,650,1100],step:'+0.6 s'},
+  {id:'shield',key:'shield',cost:[1000],step:'+1'},
+];

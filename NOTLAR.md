@@ -47,3 +47,9 @@ Yaprak yeme sesi ve müzikler kodla üretilir (özgün).
 ## Sürümler
 - v0.02: gerçek AdMob kimlikleri eklendi.
 - v0.01: ilk sürüm — labirent üretici, 4 davranışlı korsan, 48 bölüm, güçler, reklamlar, 16 dil, kodla çizilen görseller.
+
+## v0.03 — sonsuz liman arcade güncellemesi
+- İlk 48 orijinal bölüm korunur, sonrasında deterministik ve sınırsız üretim; zorluk eğrisi güvenli üst sınırlarla artar. Menü ve ilerleme artık toplam bölüm sınırı göstermez.
+- Altın bakiyesi, 8 üniforma, 4 kalıcı beceri, isteğe bağlı ödüllü reklam ilerlemesi, günlük 1 ücretsiz 80 altın + en fazla 6 ödüllü 100 altın seçeneği, bölüm altını ikiye katlama (tek sefer) ve mevcut güç/devam reklamları. Reklamsız aynı bölüm yeniden denenebilir.
+- 12 farklı gövde animasyon pozu, dört korsan, 12 nesne, gerçek alpha kaynak PNG ve WebP çalışma atlası. Parlak lacivert/krem/yeşil/altın panel, Lilita One, geniş tuşlar, dil listesi ve üç ses kademesi.
+- AdMob UMP izin kontrolü ve gerçek SDK ödül olayı şart; mevcut reklam birimi kimlikleri aynı. İlk iki tamamlanan bölümde normal geçiş yok. Geçiş arası 110 sn, son ödülden sonra 60 sn. Doğrudan Android/iOS paketleme yapılmadı.
